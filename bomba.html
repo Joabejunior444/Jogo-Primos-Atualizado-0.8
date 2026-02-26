@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bomba Relógio | Arcade Division</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+    :root {
+        --fire-orange: #ff4e00;
+        --fire-red: #ec1c24;
+        --doom-gold: #ffcc00;
+        --glass-bg: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        background: #000;
+        background-image: 
+            radial-gradient(circle at bottom, rgba(236, 28, 36, 0.2) 0%, transparent 70%),
+            radial-gradient(1px 1px at 20px 30px, #ff4e00, rgba(0,0,0,0)),
+            radial-gradient(1.5px 1.5px at 100px 150px, #ffcc00, rgba(0,0,0,0));
+        background-size: 100% 100%, 300px 300px, 400px 400px;
+        color: white;
+        font-family: 'Orbitron', sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0;
+        padding: 20px;
+        overflow-x: hidden;
+        animation: fire-drift 20s linear infinite;
+    }
+
+    @keyframes fire-drift {
+        from { background-position: center, 0 0, 0 0; }
+        to { background-position: center, 0 -300px, 0 -400px; }
+    }
+
+    /* Animação da bomba pulsando como um coração */
+    @keyframes bomba-pulsando {
+        0% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 78, 0, 0.2)); }
+        50% { transform: scale(1.1); filter: drop-shadow(0 0 30px rgba(255, 78, 0, 0.8)); }
+        100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 78, 0, 0.2)); }
+    }
+
+    @keyframes shake {
+        0% { transform: translate(1px, 1px) rotate(0deg); }
+        10% { transform: translate(-1px, -2px) rotate(-1deg); }
+        20% { transform: translate(-3px, 0px) rotate(1deg); }
+        100% { transform: translate(1px, -2px) rotate(-1deg); }
+    }
+
+    header { margin-top: 40px; text-align: center; text-transform: uppercase; }
+    header h1 { font-size: 1.1rem; letter-spacing: 3px; margin-bottom: 5px; color: #fff; font-weight: 400; }
+    header .highlight {
+        font-size: 2.8rem; display: block; background: linear-gradient(to bottom, #fff 30%, var(--fire-orange) 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; filter: drop-shadow(0 0 15px rgba(255, 78, 0, 0.5));
+    }
+
+    .setup-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 420px; margin-top: 40px; }
+
+    .config-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)); border: 1px solid var(--glass-border);
+        backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 28px; padding: 25px 15px;
+        text-align: center; position: relative; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .config-card:active { transform: scale(0.94); }
+    .config-card p { margin: 0; font-size: 0.65rem; color: #888; text-transform: uppercase; letter-spacing: 2px; }
+    .config-card h2, .config-card .val { margin: 12px 0 0 0; font-size: 1.3rem; font-weight: 900; color: #fff; }
+
+    .card-full {
+        grid-column: 1 / -1; padding: 35px; background: linear-gradient(145deg, rgba(255, 68, 68, 0.05), rgba(0, 0, 0, 0.6));
+        border: 1px solid rgba(255, 78, 0, 0.3);
+    }
+    .doom-title { color: var(--fire-red) !important; font-size: 1.3rem !important; margin-top: 5px !important; text-shadow: 0 0 10px rgba(236, 28, 36, 0.4); }
+    .plus-tag {
+        background: var(--doom-gold); color: #000; font-size: 10px; padding: 4px 12px; border-radius: 8px; font-weight: 900;
+        margin-bottom: 15px; display: inline-block; box-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+    }
+
+    .btn-iniciar {
+        margin-top: auto; margin-bottom: 30px; width: 100%; max-width: 360px; background: #fff; color: #000; border: none;
+        padding: 22px; border-radius: 100px; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.1rem;
+        letter-spacing: 3px; cursor: pointer; box-shadow: 0 15px 40px rgba(255, 255, 255, 0.1); transition: all 0.3s; text-transform: uppercase;
+    }
+    .btn-iniciar:hover { transform: translateY(-3px); background: #f0f0f0; box-shadow: 0 20px 50px rgba(255, 255, 255, 0.2); }
+
+    .input-group { display: flex; gap: 10px; }
+    .player-input-bomba {
+        background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 15px; border-radius: 15px;
+        color: #fff; font-family: 'Orbitron'; text-align: center; outline: none; transition: 0.3s; flex: 1;
+    }
+    .player-input-bomba:focus { border-color: var(--fire-orange); }
+    .btn-delete {
+        background: rgba(255, 68, 68, 0.1); border: 1px solid rgba(255, 68, 68, 0.4); color: #ff4444; border-radius: 15px;
+        width: 50px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; transition: 0.3s;
+    }
+    .btn-delete:hover { background: #ff4444; color: #000; }
+    
+    .cat-btn {
+        background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 18px; border-radius: 15px;
+        color: #fff; font-family: 'Orbitron'; text-align: center; cursor: pointer; transition: 0.3s; margin-bottom: 10px; font-weight: bold;
+    }
+    .cat-btn.active, .cat-btn:hover { border-color: var(--fire-orange); background: rgba(255, 78, 0, 0.15); color: var(--fire-orange); }
+/* Botão de Voltar ao Menu Principal */
+    .btn-voltar {
+        position: absolute;
+        top: 25px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+        width: 45px;
+        height: 45px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-decoration: none;
+        font-size: 1.5rem;
+        transition: all 0.3s;
+        z-index: 100;
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-voltar:active {
+        transform: scale(0.9);
+        background: rgba(255, 255, 255, 0.15);
+    }</style>
+</head>
+<body>
+    <a href="index.html" class="btn-voltar">←</a>
+<header>
+    <h1>QUEM ESTÁ COM</h1>
+    <span class="highlight">A BOMBA?</span>
+</header>
+
+<div class="setup-container">
+    <div class="config-card" onclick="openNames()" style="cursor: pointer;">
+        <p>Jogadores</p>
+        <h2 id="p-count">2</h2>
+    </div>
+
+    <div class="config-card" onclick="openCategorias()" style="cursor: pointer;">
+        <p>Categorias</p>
+        <div class="val" style="font-size: 0.8rem;">Geral</div>
+    </div>
+
+    <div class="config-card card-full" onclick="openPrimosPlus()">
+        <div class="plus-tag">👑 PLUS</div>
+        <p>Modo Doom</p>
+        <h2 class="doom-title">ATIVAR DESAFIO</h2>
+        <p style="color: #555; margin-top: 10px; text-transform: none; font-size: 0.7rem;">O tempo diminui a cada rodada</p>
+    </div>
+</div>
+
+<button class="btn-iniciar" onclick="iniciarJogoBomba()">INICIAR</button>
+
+<div id="game-screen" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:50000; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+    
+    <div id="bomb-visual" style="font-size: 8rem; margin-bottom: 20px; animation: bomba-pulsando 0.8s infinite;">💣</div>
+    
+    <h2 id="current-player" style="font-size: 1.5rem; color: #fff; margin-bottom: 10px;">NOME DO JOGADOR</h2>
+    <p id="game-category" style="color: #ff4e00; font-weight: bold; letter-spacing: 2px;"></p>
+    
+    <div id="status-bomb" style="margin-top: 30px; font-size: 0.8rem; color: #555;">PASSE A BOMBA!</div>
+
+    <button id="btn-passar" onclick="passarBomba()" style="margin-top: 50px; width: 200px; height: 200px; border-radius: 50%; border: 8px solid #ff4e00; background: transparent; color: white; font-family: 'Orbitron'; font-weight: bold; font-size: 1.2rem; cursor: pointer; box-shadow: 0 0 30px rgba(255, 78, 0, 0.2); transition: 0.2s;" onmousedown="this.style.transform='scale(0.9)'" onmouseup="this.style.transform='scale(1)'">
+        PASSAR
+    </button>
+
+    <div id="end-buttons" style="display: none; margin-top: 40px; width: 100%; max-width: 350px; flex-direction: column; gap: 15px; padding: 0 20px; box-sizing: border-box;">
+        <button onclick="reiniciarMesmosJogadores()" style="width: 100%; padding: 20px; border-radius: 50px; background: #fff; color: #000; border: none; font-family: 'Orbitron'; font-weight: 900; font-size: 1.1rem; cursor: pointer; box-shadow: 0 10px 30px rgba(255,255,255,0.2);">
+            JOGAR NOVAMENTE
+        </button>
+        <button onclick="voltarAoMenu()" style="width: 100%; padding: 20px; border-radius: 50px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.2); font-family: 'Orbitron'; font-weight: 900; font-size: 1rem; cursor: pointer;">
+            MENU PRINCIPAL
+        </button>
+    </div>
+
+</div>
+
+<script src="js/main.js"></script>
+<script>
+    // ==========================================
+    // LÓGICA DE NOMES COM BOTÃO DE EXCLUIR
+    // ==========================================
+    window.playerNamesBomba = ["Jogador 1", "Jogador 2"];
+
+    function openNames() {
+        verificarModalNomes();
+        renderNamesBomba();
+        document.getElementById('modal-names').style.display = 'flex';
+    }
+
+    function verificarModalNomes() {
+        if (!document.getElementById('modal-names')) {
+            const html = `
+                <div id="modal-names" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:40000; justify-content:center; align-items:center; backdrop-filter:blur(20px); font-family:'Orbitron', sans-serif;">
+                    <div style="background:#000; padding:30px; border-radius:35px; width:85%; max-width:350px; border:1px solid rgba(255,78,0,0.3); text-align:center;">
+                        <h2 style="font-size:1.2rem; margin-bottom:10px; color:#fff;">QUEM VAI JOGAR?</h2>
+                        <p style="font-size:0.7rem; color:#666; margin-bottom:20px;">MÍNIMO 2 | MÁXIMO 6</p>
+                        <div id="names-container" style="display:flex; flex-direction:column; gap:10px; margin-bottom:25px; max-height: 250px; overflow-y: auto;"></div>
+                        <div style="display:flex; gap:10px;">
+                            <button onclick="addInputBomba()" id="btn-add" style="flex:1; padding:12px; border-radius:12px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); font-family:'Orbitron'; cursor:pointer;">+ ADD</button>
+                            <button onclick="saveNamesBomba()" style="flex:2; padding:12px; border-radius:12px; background:#fff; color:#000; border:none; font-family:'Orbitron'; font-weight:900; cursor:pointer;">CONFIRMAR</button>
+                        </div>
+                    </div>
+                </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    }
+
+    function renderNamesBomba() {
+        const container = document.getElementById('names-container');
+        container.innerHTML = '';
+        window.playerNamesBomba.forEach((name) => addInputBomba(name));
+        atualizarBotoesModal();
+    }
+
+    function addInputBomba(valor = "") {
+        const container = document.getElementById('names-container');
+        const totalInputs = container.querySelectorAll('.input-group').length;
+        if (totalInputs >= 6) return;
+
+        const group = document.createElement('div');
+        group.className = 'input-group';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = valor;
+        input.placeholder = `JOGADOR ${totalInputs + 1}`;
+        input.className = 'player-input-bomba';
+
+        const delBtn = document.createElement('button');
+        delBtn.innerText = 'X';
+        delBtn.className = 'btn-delete';
+        delBtn.onclick = function() { removeInputBomba(this); };
+
+        group.appendChild(input);
+        group.appendChild(delBtn);
+        container.appendChild(group);
+
+        atualizarBotoesModal();
+    }
+
+    function removeInputBomba(btn) {
+        const container = document.getElementById('names-container');
+        const totalInputs = container.querySelectorAll('.input-group').length;
+        if (totalInputs <= 2) {
+            alert("Você precisa de no mínimo 2 jogadores!");
+            return;
+        }
+        btn.parentElement.remove();
+        const inputs = container.querySelectorAll('.player-input-bomba');
+        inputs.forEach((input, index) => {
+            if(!input.value) input.placeholder = `JOGADOR ${index + 1}`;
+        });
+        atualizarBotoesModal();
+    }
+
+    function atualizarBotoesModal() {
+        const container = document.getElementById('names-container');
+        if (!container) return;
+        const totalInputs = container.querySelectorAll('.input-group').length;
+        const delBtns = container.querySelectorAll('.btn-delete');
+        const addBtn = document.getElementById('btn-add');
+        delBtns.forEach(btn => {
+            btn.style.opacity = totalInputs <= 2 ? "0.3" : "1";
+            btn.style.pointerEvents = totalInputs <= 2 ? "none" : "auto";
+        });
+        if (addBtn) {
+            addBtn.style.opacity = totalInputs >= 6 ? "0.3" : "1";
+            addBtn.style.pointerEvents = totalInputs >= 6 ? "none" : "auto";
+        }
+    }
+
+    function saveNamesBomba() {
+        const inputs = document.querySelectorAll('.player-input-bomba');
+        const novosNomes = Array.from(inputs).map(i => i.value.trim()).filter(n => n !== "");
+        if (novosNomes.length < 2) {
+            alert("Adicione pelo menos 2 jogadores para a bomba!");
+            return;
+        }
+        window.playerNamesBomba = novosNomes;
+        document.getElementById('modal-names').style.display = 'none';
+        updateBombaDisplay();
+    }
+
+    function updateBombaDisplay() {
+        const pCountElement = document.getElementById('p-count');
+        if (pCountElement) pCountElement.innerText = window.playerNamesBomba.length;
+    }
+
+    // ==========================================
+    // LÓGICA DO MODAL DE CATEGORIAS
+    // ==========================================
+    let categoriaAtual = "Geral";
+    const listaCategorias = ["Geral", "Alimentos", "Filmes e Séries", "Marcas", "Profissões", "Animais", "Cidades e Países"];
+
+    function openCategorias() {
+        verificarModalCategorias();
+        renderCategorias();
+        document.getElementById('modal-categorias').style.display = 'flex';
+    }
+
+    function verificarModalCategorias() {
+        if (!document.getElementById('modal-categorias')) {
+            const html = `
+                <div id="modal-categorias" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:40000; justify-content:center; align-items:center; backdrop-filter:blur(20px); font-family:'Orbitron', sans-serif;">
+                    <div style="background:#000; padding:30px; border-radius:35px; width:85%; max-width:350px; border:1px solid rgba(255,78,0,0.3); text-align:center;">
+                        <h2 style="font-size:1.2rem; margin-bottom:20px; color:#fff;">CATEGORIA DA RODADA</h2>
+                        <div id="categorias-container" style="display:flex; flex-direction:column; max-height: 300px; overflow-y: auto; margin-bottom:25px; padding-right: 5px;"></div>
+                        <button onclick="document.getElementById('modal-categorias').style.display='none'" style="width:100%; padding:15px; border-radius:12px; background:#fff; color:#000; border:none; font-family:'Orbitron'; font-weight:900; cursor:pointer;">FECHAR</button>
+                    </div>
+                </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    }
+
+    function renderCategorias() {
+        const container = document.getElementById('categorias-container');
+        container.innerHTML = '';
+        listaCategorias.forEach(cat => {
+            const btn = document.createElement('div');
+            btn.className = 'cat-btn' + (cat === categoriaAtual ? ' active' : '');
+            btn.innerText = cat;
+            btn.onclick = () => selecionarCategoria(cat);
+            container.appendChild(btn);
+        });
+    }
+
+    function selecionarCategoria(cat) {
+        categoriaAtual = cat;
+        document.querySelector('.config-card:nth-child(2) .val').innerText = categoriaAtual;
+        if (navigator.vibrate) navigator.vibrate(30);
+        document.getElementById('modal-categorias').style.display = 'none';
+    }
+
+    // ==========================================
+    // LÓGICA DO JOGO DA BOMBA (COMPLETA)
+    // ==========================================
+    let tempoRestante;
+    let timerJogo;
+    let jogadorAtualIndex = 0;
+    
+    // Configuração dos áudios
+    const somTicTac = new Audio('audio/tic-tac-reloj.mp3');
+    somTicTac.loop = true;
+    const somExplosao = new Audio('audio/vine-boom.mp3');
+
+    // Banco de Palavras/Perguntas (MUITO MAIOR AGORA)
+    const bancoDePalavras = {
+        "Geral": [
+"Coisas que têm na escola",
+"Coisas que têm em casa",
+"Coisas que têm na cozinha",
+"Coisas que têm no quarto",
+"Coisas que têm no banheiro",
+"Coisas que têm na sala",
+"Coisas que têm na geladeira",
+"Coisas que têm no guarda-roupa",
+"Coisas que têm na mochila",
+"Coisas que têm na bolsa",
+
+"Coisas que usamos todo dia",
+"Coisas que usamos no trabalho",
+"Coisas que usamos na rua",
+"Coisas que usamos no frio",
+"Coisas que usamos no calor",
+"Coisas que usamos na chuva",
+
+"Coisas que comemos",
+"Coisas que bebemos",
+"Coisas doces",
+"Coisas salgadas",
+"Coisas que tomamos no café da manhã",
+"Coisas que levamos para o almoço",
+"Coisas que compramos no mercado",
+
+"Coisas vermelhas",
+"Coisas azuis",
+"Coisas verdes",
+"Coisas amarelas",
+"Coisas pretas",
+"Coisas brancas",
+
+"Coisas grandes",
+"Coisas pequenas",
+"Coisas leves",
+"Coisas pesadas",
+"Coisas caras",
+"Coisas baratas",
+
+"Coisas que quebram fácil",
+"Coisas que molham",
+"Coisas que sujam",
+"Coisas que limpam",
+"Coisas que fazem barulho",
+"Coisas que brilham",
+
+"Coisas que têm roda",
+"Coisas que têm porta",
+"Coisas que têm janela",
+"Coisas que têm tela",
+"Coisas que têm botão",
+
+"Coisas que a gente perde",
+"Coisas que a gente esquece",
+"Coisas que a gente joga fora",
+"Coisas que a gente empresta",
+"Coisas que a gente guarda",
+
+"Coisas que têm no shopping",
+"Coisas que têm no hospital",
+"Coisas que têm no supermercado",
+"Coisas que têm no parque",
+"Coisas que têm na praia",
+
+"Coisas que damos de presente",
+"Coisas que ganhamos de presente",
+"Coisas que usamos em festa",
+"Coisas que têm em aniversário",
+
+"Coisas que têm no carro",
+"Coisas que têm no ônibus",
+"Coisas que têm no avião",
+
+"Coisas que a gente assiste",
+"Coisas que a gente escuta",
+"Coisas que a gente lê",
+
+"Coisas que existem na cidade",
+"Coisas que existem no interior",
+"Coisas que existem no campo"
+],
+        "Alimentos": [
+            "Marcas de chocolate", "Frutas cítricas", "Comidas de festa infantil", 
+            "Sabores de pizza", "Coisas que se come no café da manhã", "Comidas servidas quentes",
+            "Tipos de carne", "Sabores de sorvete", "Sobremesas", "Comidas de boteco",
+            "Salgadinhos de pacote", "Bebidas alcoólicas"
+        ],
+        "Filmes e Séries": [
+            "Heróis de quadrinhos", "Filmes de terror", "Séries famosas", 
+            "Personagens de desenho animado", "Filmes de ação", "Vilões famosos",
+            "Filmes de comédia", "Atores de Hollywood", "Filmes com alienígenas"
+        ],
+        "Marcas": [
+            "Marcas de carro", "Marcas de roupas", "Marcas de celular", 
+            "Marcas de sapato", "Marcas de fast food", "Marcas de refrigerante",
+            "Marcas de perfume", "Marcas de maquiagem", "Marcas de relógio"
+        ],
+        "Profissões": [
+            "Profissões que usam farda", "Profissões perigosas", 
+            "Trabalhos em hospital", "Profissões da área de tecnologia", "Profissões noturnas",
+            "Profissões que pagam bem", "Trabalhos ao ar livre", "Profissões ligadas à arte"
+        ],
+        "Animais": [
+            "Animais marinhos", "Animais que botam ovo", 
+            "Raças de cachorro", "Animais que vivem na selva", "Animais venenosos",
+            "Animais de fazenda", "Pássaros", "Animais muito lentos"
+        ],
+        "Cidades e Países": [
+            "Cidades do Brasil", "Países da Europa", 
+            "Capitais do mundo", "Países que falam espanhol", "Estados do Brasil",
+            "Cidades com praia", "Países que fazem muito frio", "Cidades do Nordeste"
+        ]
+    };
+
+    // A "Memória" do jogo para não repetir perguntas
+    let perguntasDisponiveis = {};
+
+    window.addEventListener('load', () => {
+        updateBombaDisplay();
+    });
+
+    function iniciarJogoBomba() {
+        document.getElementById('game-screen').style.display = 'flex';
+        
+        // Verifica se a categoria já tem uma lista "na memória". Se esgotou, recarrega a lista toda.
+        if (!perguntasDisponiveis[categoriaAtual] || perguntasDisponiveis[categoriaAtual].length === 0) {
+            perguntasDisponiveis[categoriaAtual] = [...bancoDePalavras[categoriaAtual]];
+        }
+        
+        // Pega a lista de perguntas que ainda NÃO saíram
+        const listaDaVez = perguntasDisponiveis[categoriaAtual];
+        
+        // Sorteia uma pergunta
+        const randomIndex = Math.floor(Math.random() * listaDaVez.length);
+        const perguntaSorteada = listaDaVez[randomIndex];
+        
+        // REMOVE A PERGUNTA SORTEADA DA LISTA (A mágica que não deixa repetir!)
+        listaDaVez.splice(randomIndex, 1);
+        
+        // Exibe a pergunta na tela
+        document.getElementById('game-category').innerText = perguntaSorteada.toUpperCase();
+        
+        // Sorteia o primeiro jogador
+        jogadorAtualIndex = Math.floor(Math.random() * window.playerNamesBomba.length);
+        document.getElementById('current-player').innerText = window.playerNamesBomba[jogadorAtualIndex];
+        
+        // Tempo aleatório entre 10 e 20 segundos
+        tempoRestante = Math.floor(Math.random() * 10) + 10;
+        
+        // Inicia áudio
+        somTicTac.playbackRate = 1.0;
+        somTicTac.play().catch(e => console.log("Áudio bloqueado. O usuário precisa interagir."));
+        
+        rodarCronometro();
+    }
+
+    function rodarCronometro() {
+        timerJogo = setInterval(() => {
+            tempoRestante--;
+
+            // Tremer a bomba e acelerar o áudio nos últimos 4 segundos
+            if (tempoRestante <= 4) {
+                document.getElementById('bomb-visual').style.animation = "shake 0.1s infinite";
+                somTicTac.playbackRate = 1.5; 
+            }
+
+            if (tempoRestante <= 0) explodirBomba();
+        }, 1000);
+    }
+
+    // PASSA PARA O PRÓXIMO JOGADOR
+    function passarBomba() {
+        if (navigator.vibrate) navigator.vibrate(50);
+        jogadorAtualIndex = (jogadorAtualIndex + 1) % window.playerNamesBomba.length;
+        document.getElementById('current-player').innerText = window.playerNamesBomba[jogadorAtualIndex];
+    }
+
+    function explodirBomba() {
+        clearInterval(timerJogo);
+        somTicTac.pause();
+        somExplosao.play();
+        
+        if (navigator.vibrate) navigator.vibrate([500, 110, 500, 110, 800]);
+        
+        // Efeito visual da explosão
+        document.getElementById('game-screen').style.background = "radial-gradient(circle, #2a0000 0%, #000 100%)";
+        
+        const bombVis = document.getElementById('bomb-visual');
+        bombVis.style.animation = "none";
+        bombVis.innerText = "💥";
+        bombVis.style.transform = "scale(2)";
+        
+        // Textos da Tela de Derrota
+        document.getElementById('game-category').innerText = "FIM DE JOGO!";
+        document.getElementById('game-category').style.color = "#fff";
+        
+        const currentPlayerText = document.getElementById('current-player');
+        currentPlayerText.innerText = "EXPLODIU COM:\n" + window.playerNamesBomba[jogadorAtualIndex].toUpperCase();
+        currentPlayerText.style.color = "#ff4444";
+        currentPlayerText.style.fontSize = "2rem";
+        currentPlayerText.style.marginTop = "20px";
+        
+        // Troca os botões
+        document.getElementById('status-bomb').style.display = "none";
+        document.getElementById('btn-passar').style.display = 'none';
+        document.getElementById('end-buttons').style.display = 'flex';
+    }
+
+    // ==========================================
+    // FUNÇÕES PARA REINICIAR (SEM DAR RELOAD NA PÁGINA)
+    // ==========================================
+    function resetarVisualDaBomba() {
+        document.getElementById('game-screen').style.background = "#000";
+        
+        const bombVis = document.getElementById('bomb-visual');
+        bombVis.style.animation = "bomba-pulsando 0.8s infinite";
+        bombVis.innerText = "💣";
+        bombVis.style.transform = "scale(1)";
+        
+        document.getElementById('game-category').style.color = "#ff4e00";
+        
+        const currentPlayerText = document.getElementById('current-player');
+        currentPlayerText.style.color = "#fff";
+        currentPlayerText.style.fontSize = "1.5rem";
+        currentPlayerText.style.marginTop = "0px";
+        
+        document.getElementById('status-bomb').style.display = "block";
+        
+        document.getElementById('end-buttons').style.display = 'none';
+        document.getElementById('btn-passar').style.display = 'block';
+    }
+
+    function reiniciarMesmosJogadores() {
+        resetarVisualDaBomba();
+        iniciarJogoBomba();
+    }
+
+    function voltarAoMenu() {
+        somTicTac.pause();
+        somTicTac.currentTime = 0;
+        somExplosao.pause();
+        somExplosao.currentTime = 0;
+        
+        resetarVisualDaBomba();
+        document.getElementById('game-screen').style.display = 'none';
+    }
+</script>
+</body>
+</html>

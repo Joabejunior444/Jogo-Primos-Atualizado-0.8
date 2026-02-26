@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo das 7 Palavras - Pro Edition</title>
+    <link rel="stylesheet" href="css/sete-palavras.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <div id="tela-abertura" class="tela ativa">
+            <div class="fundo-animado">
+                <span class="palavra-flutuante p1">FOGO</span>
+                <span class="palavra-flutuante p2">ESPELHO</span>
+                <span class="palavra-flutuante p3">PUDIM</span>
+                <span class="palavra-flutuante p4">LABIRINTO</span>
+            </div>
+            
+            <div class="conteudo-abertura">
+                <h1 class="titulo-animado">7 PALAVRAS</h1>
+                <p class="subtitulo">O Desafio de Conexão</p>
+                
+                <div class="botoes-menu-inicial">
+                    <button class="btn-iniciar-animado" onclick="irParaSetup()">JOGAR</button>
+                    <button class="btn-regras" onclick="abrirRegras()">COMO JOGAR?</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tela-regras" class="tela">
+            <h2>Como Jogar</h2>
+            <div class="texto-regras">
+                <p><strong>1.</strong> O jogo começa com <strong>2 rodadas</strong>.</p>
+                <p><strong>2.</strong> Apenas UM jogador olha para a tela e dá <strong>UMA palavra</strong> de dica por vez.</p>
+                <p><strong>3.</strong> Cliquem na palavra para marcar qual time acertou ou para trocar.</p>
+                <p><strong>4.</strong> Quando as 7 palavras acabarem, cliquem para avançar de rodada.</p>
+                <p><strong>5.</strong> Vocês podem jogar quantas rodadas quiserem. Quem fizer mais pontos, vence!</p>
+            </div>
+            <button class="btn-primario" onclick="voltarParaAbertura()">Entendi, Voltar</button>
+        </div>
+
+        <div id="tela-setup" class="tela">
+            <h1>Configurar Partida</h1>
+            <div class="form-grupo">
+                <label>Nome da Dupla 1 (Time Azul):</label>
+                <input type="text" id="input-timeA" placeholder="Ex: João e Maria" maxlength="20">
+            </div>
+            <div class="form-grupo">
+                <label>Nome da Dupla 2 (Time Laranja):</label>
+                <input type="text" id="input-timeB" placeholder="Ex: Pedro e Ana" maxlength="20">
+            </div>
+            <button class="btn-primario btn-grande" onclick="iniciarPartida()">Iniciar Jogo</button>
+            <button class="btn-secundario" onclick="voltarParaAbertura()">Voltar ao Início</button>
+        </div>
+
+        <div id="tela-jogo" class="tela">
+            <header class="placar-header">
+                <div class="time-box time-a">
+                    <h2 id="nome-timeA">Time A</h2>
+                    <span id="pontos-timeA" class="pontos">0</span>
+                </div>
+                <div class="versus">X</div>
+                <div class="time-box time-b">
+                    <h2 id="nome-timeB">Time B</h2>
+                    <span id="pontos-timeB" class="pontos">0</span>
+                </div>
+            </header>
+
+            <div class="area-jogo">
+                <h3 id="texto-rodada" class="titulo-rodada">Rodada 1</h3>
+                <div id="lista-palavras" class="lista-palavras">
+                    </div>
+            </div>
+
+            <div id="painel-votacao" class="painel-flutuante escondido">
+                <p>O que fazer com: <strong id="palavra-alvo">...</strong>?</p>
+                <div class="botoes-votacao">
+                    <button class="btn-time-a" onclick="registrarPonto('A')">Acerto Azul</button>
+                    <button class="btn-time-b" onclick="registrarPonto('B')">Acerto Laranja</button>
+                    <button class="btn-trocar" onclick="trocarPalavraUnica()">Trocar Palavra 🔄</button>
+                    <button class="btn-neutro" onclick="registrarPonto('NENHUM')">Ninguém (Pular)</button>
+                    <button class="btn-fechar" onclick="fecharVotacao()">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="controles-rodape">
+                <button id="btn-avancar" class="btn-primario" onclick="avancarJogo()">Ir para Rodada 2</button>
+                <button id="btn-mais-rodada" class="btn-secundario" style="display: none; border-color: #58a6ff; color: #58a6ff;" onclick="adicionarRodada()">+ Jogar Mais Uma Rodada</button>
+                <button class="btn-secundario" onclick="reiniciarTudo()">Cancelar Partida</button>
+            </div>
+        </div>
+
+        <div id="tela-vencedor" class="tela">
+            <div class="conteudo-vencedor">
+                <h2>Fim de Jogo!</h2>
+                <h1 id="texto-vencedor" class="titulo-animado">Time Azul Venceu!</h1>
+                <p class="placar-final"><span id="placar-final-A">0</span> <span class="versus-final">x</span> <span id="placar-final-B">0</span></p>
+                <button class="btn-primario btn-grande" onclick="reiniciarTudo()">Voltar ao Menu</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/sete-palavras.js"></script>
+</body>
+</html>

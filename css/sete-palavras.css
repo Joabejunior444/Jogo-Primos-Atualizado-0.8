@@ -1,0 +1,109 @@
+/* ================= VARIABLES ================= */
+:root {
+    --fundo-principal: #0d1117;
+    --fundo-card: #161b22;
+    --texto-principal: #c9d1d9;
+    --texto-secundario: #8b949e;
+    --cor-time-a: #58a6ff;
+    --cor-time-b: #ff7b72;
+    --borda-suave: #30363d;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+body { background-color: var(--fundo-principal); color: var(--texto-principal); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+
+.app-container { background-color: var(--fundo-card); width: 100%; max-width: 500px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid var(--borda-suave); overflow: hidden; position: relative; min-height: 550px; }
+
+/* ================= CONTROLE DE TELAS ================= */
+.tela { display: none; padding: 30px; width: 100%; height: 100%; }
+.tela.ativa { display: block; animation: fadeIn 0.4s ease-in-out; }
+
+#tela-abertura.ativa, #tela-vencedor.ativa { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 550px; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ================= TELA DE ABERTURA ================= */
+.fundo-animado { position: absolute; width: 100%; height: 100%; z-index: 0; pointer-events: none; top: 0; left: 0; overflow: hidden; }
+.palavra-flutuante { position: absolute; color: rgba(255, 255, 255, 0.03); font-size: 2.5rem; font-weight: bold; animation: flutuar 10s infinite linear; }
+.p1 { top: 10%; left: -20%; animation-duration: 15s; }
+.p2 { top: 70%; right: -20%; animation-duration: 12s; animation-direction: reverse; }
+.p3 { top: 80%; left: 10%; animation-duration: 18s; }
+.p4 { top: 20%; right: 10%; animation-duration: 14s; }
+
+@keyframes flutuar { 0% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(80px, -30px) rotate(15deg); } 100% { transform: translate(0, 0) rotate(0deg); } }
+
+.conteudo-abertura { position: relative; z-index: 1; width: 100%; text-align: center; }
+.titulo-animado { font-size: 3.5rem; background: linear-gradient(45deg, var(--cor-time-a), var(--cor-time-b)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; animation: pulseTitle 2s infinite alternate ease-in-out; line-height: 1.1; }
+
+@keyframes pulseTitle { 0% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(88, 166, 255, 0.3)); } 100% { transform: scale(1.05); filter: drop-shadow(0 0 15px rgba(255, 123, 114, 0.6)); } }
+
+.subtitulo { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 40px; letter-spacing: 2px; text-transform: uppercase; }
+.botoes-menu-inicial { display: flex; flex-direction: column; gap: 15px; align-items: center; width: 100%; padding: 0 20px; }
+.btn-iniciar-animado { background-color: var(--cor-time-a); border: none; color: #000; padding: 15px 40px; font-size: 1.2rem; border-radius: 30px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(88, 166, 255, 0.4); width: 100%; font-weight: bold; }
+.btn-iniciar-animado:hover { transform: translateY(-3px); box-shadow: 0 0 25px rgba(88, 166, 255, 0.6); }
+.btn-regras { background-color: transparent; border: 2px solid var(--texto-secundario); color: var(--texto-secundario); padding: 12px; font-size: 1rem; border-radius: 30px; cursor: pointer; transition: 0.3s; width: 100%; font-weight: bold; }
+.btn-regras:hover { border-color: #fff; color: #fff; }
+
+/* ================= TELA DE REGRAS ================= */
+#tela-regras h2 { text-align: center; margin-bottom: 25px; color: #fff; font-size: 1.8rem; }
+.texto-regras { background-color: #010409; padding: 20px; border-radius: 12px; border: 1px solid var(--borda-suave); margin-bottom: 25px; }
+.texto-regras p { margin-bottom: 12px; line-height: 1.5; color: var(--texto-principal); }
+.texto-regras strong { color: #fff; }
+
+/* ================= FORMS & BOTÕES GERAIS ================= */
+h1 { text-align: center; margin-bottom: 25px; font-size: 1.8rem; color: #fff; }
+.form-grupo { margin-bottom: 20px; }
+.form-grupo label { display: block; margin-bottom: 8px; color: var(--texto-secundario); font-size: 0.9rem; }
+.form-grupo input { width: 100%; padding: 12px; background: #010409; border: 1px solid var(--borda-suave); color: #fff; border-radius: 8px; font-size: 1rem; outline: none; transition: 0.2s; }
+.form-grupo input:focus { border-color: var(--cor-time-a); }
+
+button { cursor: pointer; border: none; border-radius: 8px; font-weight: bold; transition: 0.2s; }
+.btn-primario { background-color: #238636; color: white; padding: 12px 20px; width: 100%; }
+.btn-primario:hover { background-color: #2ea043; }
+.btn-secundario { background-color: transparent; color: var(--texto-secundario); border: 1px solid var(--texto-secundario); padding: 10px 20px; width: 100%; margin-top: 10px; }
+.btn-grande { padding: 15px; font-size: 1.1rem; margin-top: 10px; }
+
+/* ================= PLACAR E JOGO ================= */
+.placar-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--borda-suave); margin-bottom: 20px; }
+.time-box { text-align: center; width: 40%; }
+.time-box h2 { font-size: 1rem; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.time-a h2 { color: var(--cor-time-a); }
+.time-b h2 { color: var(--cor-time-b); }
+.pontos { font-size: 2.5rem; font-weight: bold; color: #fff; }
+.versus { font-size: 1.2rem; color: var(--texto-secundario); font-weight: bold; }
+
+.titulo-rodada { text-align: center; margin-bottom: 15px; font-size: 1.1rem; color: var(--texto-secundario); background: #010409; padding: 5px; border-radius: 20px; border: 1px solid var(--borda-suave);}
+.lista-palavras { display: flex; flex-direction: column; gap: 10px; }
+.palavra-item { background-color: #010409; padding: 15px; text-align: center; border-radius: 8px; font-size: 1.2rem; cursor: pointer; border: 1px solid var(--borda-suave); transition: 0.2s; }
+.palavra-item:hover { border-color: #8b949e; transform: scale(1.02); }
+
+.palavra-item.acerto-a { background-color: rgba(88, 166, 255, 0.1); border-color: var(--cor-time-a); color: var(--cor-time-a); text-decoration: line-through; pointer-events: none; }
+.palavra-item.acerto-b { background-color: rgba(255, 123, 114, 0.1); border-color: var(--cor-time-b); color: var(--cor-time-b); text-decoration: line-through; pointer-events: none; }
+.palavra-item.pulou { background-color: #30363d; border-color: #484f58; color: #8b949e; text-decoration: line-through; pointer-events: none; }
+
+/* ================= MODAL DE VOTAÇÃO ================= */
+.painel-flutuante { position: absolute; bottom: 0; left: 0; width: 100%; background: #161b22; padding: 25px 20px; box-shadow: 0 -10px 40px rgba(0,0,0,0.9); border-top: 1px solid var(--borda-suave); transition: 0.3s transform ease-in-out; transform: translateY(110%); z-index: 10; }
+.painel-flutuante.escondido { transform: translateY(110%); }
+.painel-flutuante:not(.escondido) { transform: translateY(0); }
+.painel-flutuante p { text-align: center; margin-bottom: 15px; font-size: 1.1rem; }
+.painel-flutuante #palavra-alvo { color: #fff; font-size: 1.3rem; display: block; margin-top: 5px; }
+.botoes-votacao { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-time-a { background-color: var(--cor-time-a); color: #000; padding: 12px; }
+.btn-time-b { background-color: var(--cor-time-b); color: #000; padding: 12px; }
+
+/* NOVO BOTÃO DE TROCAR */
+.btn-trocar { grid-column: span 2; background-color: #d29922; color: #000; padding: 10px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+.btn-trocar:hover { background-color: #e3a933; }
+
+.btn-neutro { grid-column: span 2; background-color: transparent; border: 1px solid var(--texto-secundario); color: var(--texto-secundario); padding: 10px; }
+.btn-fechar { grid-column: span 2; background-color: transparent; color: #ff7b72; padding: 10px; font-size: 0.9rem; text-decoration: underline; }
+
+.controles-rodape { margin-top: 30px; }
+
+/* ================= TELA DE VENCEDOR ================= */
+.conteudo-vencedor { text-align: center; background-color: #010409; padding: 40px 20px; border-radius: 16px; border: 1px solid var(--borda-suave); width: 100%; }
+.conteudo-vencedor h2 { color: var(--texto-secundario); margin-bottom: 15px; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px;}
+#texto-vencedor { font-size: 2.2rem; margin-bottom: 25px; line-height: 1.2; }
+.placar-final { font-size: 3.5rem; font-weight: bold; margin-bottom: 30px; }
+.versus-final { font-size: 1.5rem; color: var(--texto-secundario); margin: 0 15px; }
